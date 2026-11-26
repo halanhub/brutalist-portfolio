@@ -6,7 +6,7 @@
   0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
   28%, 100% { transform: translateX(303.2px); } }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
+  *, .w, .icon, .g, .four, .chip, .stag, .crown, .r, .fist, .bet { animation: none !important; }
   .p { stroke: none !important; fill-opacity: 1 !important; transform: none !important; opacity: 1 !important; }
   .fx { display: none; }
 }

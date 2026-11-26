@@ -4,7 +4,7 @@
 .fx { opacity: 0.15; animation: breathe 2.6s ease-in-out infinite alternate; }
 @keyframes breathe { to { opacity: 0.75; } }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
+  *, .w, .icon, .g, .four, .chip, .stag, .crown, .r, .fist, .bet { animation: none !important; }
   .p { stroke: none !important; fill-opacity: 1 !important; transform: none !important; opacity: 1 !important; }
   .fx { display: none; }
 }

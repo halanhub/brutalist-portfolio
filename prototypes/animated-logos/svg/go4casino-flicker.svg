@@ -9,7 +9,7 @@
   48% { opacity: 0.6; } 56%, 100% { opacity: 1; } }
 @keyframes halo { 0%, 40% { opacity: 0; } 55% { opacity: 0.9; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
+  *, .w, .icon, .g, .four, .chip, .stag, .crown, .r, .fist, .bet { animation: none !important; }
   .p { stroke: none !important; fill-opacity: 1 !important; transform: none !important; opacity: 1 !important; }
   .fx { display: none; }
 }
