@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP, ease, mq } from "@/lib/gsap";
 import { logos, type Logo } from "./logos";
 
 const LogoSvg = ({ logo, className = "" }: { logo: Logo; className?: string }) => (
@@ -33,55 +34,164 @@ export const Trace = () => {
 };
 
 /* ------------------------------------------------------------------
-   2. Ticker — layout: one endless band. Muted greyscale at rest,
-   brand colour on hover; the band pauses while you look.
+   2. Ticker — two full-colour bands drifting in opposite directions.
+   Scroll velocity speeds and skews them (same feel as the Toolkit band);
+   hovering eases them down to a crawl instead of stopping dead.
 ------------------------------------------------------------------- */
-const TickerRow = ({ hidden }: { hidden?: boolean }) => (
+const TickerRow = ({ items, hidden }: { items: Logo[]; hidden?: boolean }) => (
   <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-    {logos.map((l) => (
+    {items.map((l) => (
       <li key={l.slug} className="flex items-center">
-        <LogoSvg logo={l} className="v-ticker-logo mx-10 h-10 lg:mx-16 lg:h-12" />
-        <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-arc" />
+        <LogoSvg logo={l} className="v-ticker-logo mx-8 h-9 lg:mx-14 lg:h-14" />
+        <span aria-hidden="true" className="label text-arc">/</span>
       </li>
     ))}
   </ul>
 );
 
-export const Ticker = () => (
-  <div className="v-ticker border-y hairline py-10 lg:py-14">
-    <div className="v-ticker-track flex w-max">
-      <TickerRow />
-      <TickerRow hidden />
+const reversed = [...logos].reverse();
+
+export const Ticker = () => {
+  const root = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(mq.motion, () => {
+        const a = gsap.to("[data-band='a']", { xPercent: -50, ease: "none", duration: 34, repeat: -1 });
+        const b = gsap.fromTo("[data-band='b']", { xPercent: -50 }, { xPercent: 0, ease: "none", duration: 40, repeat: -1 });
+        const loops = [a, b];
+        const skew = gsap.quickTo("[data-band]", "skewX", { duration: 0.5, ease: ease.soft });
+        let hovering = false;
+        const setSpeed = (s: number, d = 0.6) => loops.forEach((l) => gsap.to(l, { timeScale: s, duration: d, ease: ease.soft, overwrite: true }));
+
+        const st = ScrollTrigger.create({
+          trigger: root.current,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const v = self.getVelocity();
+            if (!hovering) setSpeed(gsap.utils.clamp(1, 5, Math.abs(v) / 300), 0.3);
+            skew(gsap.utils.clamp(-6, 6, v / -250));
+          },
+          onToggle: (self) => loops.forEach((l) => (self.isActive ? l.play() : l.pause())),
+        });
+        const settle = () => {
+          skew(0);
+          if (!hovering) setSpeed(1, 1.2);
+        };
+        ScrollTrigger.addEventListener("scrollEnd", settle);
+
+        const el = root.current!;
+        const fine = window.matchMedia(mq.finePointer).matches;
+        const enter = () => ((hovering = true), setSpeed(0.15));
+        const leave = () => ((hovering = false), setSpeed(1));
+        if (fine) {
+          el.addEventListener("pointerenter", enter);
+          el.addEventListener("pointerleave", leave);
+        }
+        return () => {
+          st.kill();
+          ScrollTrigger.removeEventListener("scrollEnd", settle);
+          el.removeEventListener("pointerenter", enter);
+          el.removeEventListener("pointerleave", leave);
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+  return (
+    <div ref={root} className="v-ticker">
+      <div className="overflow-hidden border-y hairline py-8 lg:py-10">
+        <div data-band="a" className="flex w-max">
+          <TickerRow items={logos} />
+          <TickerRow items={logos} hidden />
+        </div>
+      </div>
+      <div className="overflow-hidden border-b hairline py-8 lg:py-10">
+        <div data-band="b" className="flex w-max">
+          <TickerRow items={reversed} hidden />
+          <TickerRow items={reversed} hidden />
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ------------------------------------------------------------------
-   3. Index — layout + choreography: an editorial numbered list.
-   Glyphs rise out of a mask left to right; rows nudge on hover.
+   3. Index — a short list beside one big stage. The stage cycles on
+   its own (arc progress bar on the active row); hover, focus or tap a
+   row to take over. Glyphs rise out of the mask on every change.
 ------------------------------------------------------------------- */
-export const Index = () => {
-  const root = useRef<HTMLOListElement>(null);
+const CYCLE_MS = 2800;
+
+const StageLogo = ({ logo }: { logo: Logo }) => {
+  const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    root.current?.querySelectorAll<SVGSVGElement>(".proto-logo svg").forEach((svg, li) => {
-      const paths = [...svg.querySelectorAll("path")];
-      const order = paths.map((p) => ({ p, x: p.getBBox().x })).sort((a, b) => a.x - b.x);
-      order.forEach(({ p }, i) => p.style.setProperty("--delay", `${li * 90 + i * 28}ms`));
-    });
+    const svg = ref.current?.querySelector("svg");
+    if (!svg) return;
+    [...svg.querySelectorAll("path")]
+      .map((p) => ({ p, x: p.getBBox().x }))
+      .sort((a, b) => a.x - b.x)
+      .forEach(({ p }, i) => p.style.setProperty("--delay", `${i * 22}ms`));
   }, []);
   return (
-    <ol ref={root} className="v-index border-t hairline">
-      {logos.map((l, i) => (
-        <li key={l.slug} className="v-index-row group grid grid-cols-12 items-center gap-4 border-b hairline py-7 lg:py-9" style={{ ["--row" as string]: `${i * 90}ms` }}>
-          <span className="label col-span-2 text-mute lg:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-          <div className="col-span-10 lg:col-span-7">
-            <LogoSvg logo={l} className="v-index-logo h-10 lg:h-14" />
-          </div>
-          <span className="v-index-meta label col-span-12 text-mute lg:col-span-3 lg:text-right">{l.kicker}</span>
-          <span aria-hidden="true" className="v-index-arrow hidden text-right text-arc lg:col-span-1 lg:block">→</span>
-        </li>
-      ))}
-    </ol>
+    <span ref={ref} className="contents">
+      <LogoSvg logo={logo} className="v-stage-logo h-16 sm:h-24 lg:h-32" />
+    </span>
+  );
+};
+
+export const Index = () => {
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  const reduce = typeof window !== "undefined" && window.matchMedia(mq.reduce).matches;
+  const cycling = !held && !reduce;
+
+  useEffect(() => {
+    if (!cycling) return;
+    const t = window.setTimeout(() => setActive((a) => (a + 1) % logos.length), CYCLE_MS);
+    return () => window.clearTimeout(t);
+  }, [active, cycling]);
+
+  const l = logos[active];
+  return (
+    <div
+      className="v-index grid border-t hairline lg:grid-cols-12"
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+    >
+      <div className="relative order-first flex min-h-[15rem] items-center justify-center border-b hairline px-6 sm:min-h-[20rem] lg:order-last lg:col-span-7 lg:min-h-[26rem] lg:border-b-0 lg:border-l">
+        <StageLogo key={active} logo={l} />
+        <span className="label absolute bottom-5 left-5 text-mute tabular-nums">
+          {String(active + 1).padStart(2, "0")} / {String(logos.length).padStart(2, "0")}
+        </span>
+        <span key={`k${active}`} className="v-stage-kicker label absolute bottom-5 right-5 text-mute">{l.kicker}</span>
+      </div>
+
+      <ol className="lg:col-span-5">
+        {logos.map((item, i) => {
+          const on = i === active;
+          return (
+            <li key={item.slug} className="border-b hairline">
+              <button
+                type="button"
+                aria-pressed={on}
+                onPointerEnter={(e) => e.pointerType === "mouse" && (setHeld(true), setActive(i))}
+                onFocus={() => (setHeld(true), setActive(i))}
+                onClick={() => (setHeld(true), setActive(i))}
+                className={`v-index-row relative flex w-full items-center gap-6 overflow-hidden px-4 py-5 text-left sm:px-6 lg:px-0 lg:py-6 ${on ? "text-paper" : "text-mute"}`}
+              >
+                <span className="label w-6 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="display text-2xl [--wdth:85] lg:text-3xl">{item.name}</span>
+                <span aria-hidden="true" className={`v-index-arrow ml-auto pr-1 text-arc ${on ? "is-on" : ""}`}>→</span>
+                {on && cycling && <span key={`p${active}`} className="v-index-progress absolute bottom-0 left-0 h-[2px] w-full bg-arc" style={{ animationDuration: `${CYCLE_MS}ms` }} />}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 };
 
