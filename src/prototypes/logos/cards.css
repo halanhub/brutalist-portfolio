@@ -1,0 +1,420 @@
+/* ==================================================================
+   Page + offer card (mirrors the casino list the logos will live in)
+================================================================== */
+:root {
+  --page: #f3f5f9;
+  --card: #ffffff;
+  --foot: #f7f9fb;
+  --ink: #0f1b2d;
+  --sub: #7a8597;
+  --line: #e8ecf1;
+  --star: #f5b800;
+  --lime: #c8f000;
+  --tile: #000000;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Montserrat", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 56px max(16px, env(safe-area-inset-right, 0px)) 140px max(16px, env(safe-area-inset-left, 0px));
+}
+.page-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.page h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.page-lede {
+  margin: 0 0 32px;
+  max-width: 60ch;
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card {
+  position: relative;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(15, 27, 45, 0.04),
+    0 8px 24px rgba(15, 27, 45, 0.06);
+}
+
+.card-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 14px 14px 14px;
+}
+
+.card-info {
+  min-width: 0;
+  flex: 1;
+}
+.card-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.card-stars {
+  display: block;
+  margin: 2px 0 4px;
+  color: var(--star);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.card-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.card-plus {
+  color: #9aa4b2;
+  font-size: 18px;
+}
+
+.cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 14px 0 26px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cta:active {
+  transform: scale(0.97);
+}
+.cta:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.cta-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  background: var(--foot);
+  color: #5d6878;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .card-main {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+  .card-offer {
+    font-size: 18px;
+  }
+  .cta {
+    width: 100%;
+    justify-content: center;
+    height: 48px;
+  }
+}
+
+/* ==================================================================
+   Logo tile (shared)
+================================================================== */
+.tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 132px;
+  height: 108px;
+  border-radius: 14px;
+  background: var(--tile);
+  overflow: hidden;
+  isolation: isolate;
+}
+.tile-ring,
+.tile-face {
+  display: none;
+}
+.tile-logo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 84%;
+  height: 58%;
+}
+.tile-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .tile {
+    width: 92px;
+    height: 76px;
+    border-radius: 12px;
+  }
+}
+
+/* ==================================================================
+   1. Sheen — a glossy light sweep. Once on entrance (staggered down the
+   list), again on every card hover. Horizontal travel across the tile
+   → ease-in-out. The logo settles in with a small scale + fade.
+================================================================== */
+.k-sheen .tile::after {
+  content: "";
+  position: absolute;
+  inset: -10% -40%;
+  z-index: 3;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.k-sheen .tile-logo {
+  opacity: 0;
+  transform: scale(0.94);
+  transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.k-sheen[data-inview] .tile-logo {
+  animation: logo-in 400ms cubic-bezier(0.23, 1, 0.32, 1) var(--stagger) forwards;
+}
+.k-sheen[data-inview] .tile::after {
+  animation: sheen 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--stagger) + 200ms) both;
+}
+.k-sheen[data-inview] .tile.is-sweeping::after {
+  animation: sheen 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes logo-in {
+  to { opacity: 1; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-sheen[data-inview]:hover .tile-logo {
+    animation: none;
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* ==================================================================
+   2. Tilt — glyphs rise out of the tile on entrance (expo-out). On
+   hover the tile tilts toward the cursor with a brand-coloured light
+   that follows it; the logo drifts slightly for parallax.
+================================================================== */
+.k-tilt .tile {
+  transform: perspective(500px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.k-tilt.is-tracking .tile {
+  transition-duration: 120ms;
+}
+.k-tilt .tile-face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--brand) 42%, transparent), transparent 62%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.k-tilt.is-tracking .tile-face {
+  opacity: 1;
+}
+.k-tilt .tile-logo {
+  transform: translate(var(--lx, 0px), var(--ly, 0px));
+  transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.k-tilt.is-tracking .tile-logo {
+  transition-duration: 120ms;
+}
+.k-tilt path {
+  transform: translateY(48px);
+}
+.k-tilt[data-inview] path {
+  animation: rise 750ms cubic-bezier(0.19, 1, 0.22, 1) calc(var(--stagger) + var(--pd)) forwards;
+}
+@keyframes rise {
+  to { transform: none; }
+}
+
+/* ==================================================================
+   3. Trace — each glyph is outlined in its own colour, then filled.
+   Hover lights the tile edge in the brand colour.
+================================================================== */
+.k-trace path {
+  stroke: var(--stroke);
+  stroke-width: 1.2px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+}
+.k-trace[data-inview] path {
+  animation:
+    trace-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--stagger) + var(--pd)) forwards,
+    trace-fill 350ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--stagger) + var(--pd) + 650ms) forwards;
+}
+@keyframes trace-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes trace-fill {
+  to { fill-opacity: 1; stroke-opacity: 0; }
+}
+.k-trace .tile {
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 200ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-trace:hover .tile {
+    box-shadow:
+      0 0 0 2px var(--brand),
+      0 10px 28px -10px var(--brand);
+  }
+}
+
+/* ==================================================================
+   4. Spotlight — hierarchy. Only the #1 card moves on its own: a
+   brand-coloured light orbits its tile edge (linear: constant spin),
+   paused while off screen. Every other card stays still until hovered.
+================================================================== */
+.k-spotlight[data-top] .tile-ring {
+  display: block;
+  position: absolute;
+  inset: -60%;
+  z-index: 0;
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--brand) 78%, #fff 84%, var(--brand) 88%, transparent 96%);
+  animation: orbit 3.4s linear infinite;
+  animation-play-state: paused;
+}
+.k-spotlight[data-top][data-visible] .tile-ring {
+  animation-play-state: running;
+}
+.k-spotlight[data-top] .tile-face {
+  display: block;
+  position: absolute;
+  inset: 3px;
+  z-index: 1;
+  border-radius: 11px;
+  background: var(--tile);
+}
+@keyframes orbit {
+  to { transform: rotate(1turn); }
+}
+.k-spotlight[data-top] {
+  box-shadow:
+    0 0 0 2px var(--lime),
+    0 8px 24px rgba(15, 27, 45, 0.08);
+}
+.card-badge {
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-spotlight:not([data-top]) .tile-face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--brand) 45%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.k-spotlight .tile-logo {
+  transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-spotlight:hover .tile-face {
+    opacity: 1;
+  }
+  .k-spotlight:hover .tile-logo {
+    transform: scale(1.05);
+  }
+}
+
+/* ==================================================================
+   Reduced motion: final states, no sweep, no tilt, no orbit.
+================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .card *,
+  .card *::before,
+  .card *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .k-sheen .tile::after {
+    display: none;
+  }
+  .k-spotlight[data-top] .tile-ring {
+    animation: none;
+    background: var(--brand);
+  }
+}

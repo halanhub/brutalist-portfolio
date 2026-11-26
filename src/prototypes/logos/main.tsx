@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import "@/index.css";
-import "./proto.css";
+import "./picker.css";
+import "./cards.css";
 import { variants } from "./variants";
 
 const initial = () => {
@@ -62,9 +62,13 @@ const Harness = () => {
     if (i < 0 || i >= variants.length) return;
     setCurrent(i);
     setMountKey((k) => k + 1);
-    const url = new URL(location.href);
-    url.searchParams.set("v", String(i + 1));
-    history.replaceState(null, "", url);
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("v", String(i + 1));
+      history.replaceState(null, "", url);
+    } catch {
+      /* sandboxed frames may refuse history writes */
+    }
   }, []);
   const replay = useCallback(() => setMountKey((k) => k + 1), []);
 
@@ -87,37 +91,13 @@ const Harness = () => {
 
   return (
     <>
-      {/* Surrounding context: the tail of a section above, the section itself, the start of the next. */}
-      <main className="min-h-screen">
-        <div className="gutter border-b hairline py-16">
-          <p className="label text-mute">↑ Selected work</p>
-        </div>
-
-        <section aria-labelledby="brands-title" className="py-24 lg:py-36">
-          <div className="gutter mb-14 grid gap-8 lg:mb-20 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <div className="mb-8 flex items-center gap-4">
-                <span className="h-px w-10 bg-arc" />
-                <p className="label text-mute">Brands</p>
-              </div>
-            </div>
-            <div className="lg:col-span-8">
-              <h2 id="brands-title" className="display text-[12vw] [--wdth:80] lg:text-[6.5vw]">
-                Built for <span className="serif-i text-arc">operators</span>
-              </h2>
-              <p className="mt-6 max-w-xl text-mute">
-                Landing pages, comparison tables and affiliate funnels for casino and sportsbook brands across Europe.
-              </p>
-            </div>
-          </div>
-          <div className="lg:gutter">
-            <Component key={mountKey} />
-          </div>
-        </section>
-
-        <div className="gutter border-t hairline py-16 pb-40">
-          <p className="label text-mute">↓ Toolkit</p>
-        </div>
+      <main className="page">
+        <p className="page-eyebrow">Updated November 2026 · sample offers</p>
+        <h1>Best new online casinos</h1>
+        <p className="page-lede">
+          Every casino below is licensed and tested by our team. Ranked by bonus value, payout speed and game selection.
+        </p>
+        <Component key={mountKey} />
       </main>
       <Picker current={current} onPick={pick} onReplay={replay} />
     </>
